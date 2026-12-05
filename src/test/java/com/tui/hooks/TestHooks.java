@@ -1,20 +1,54 @@
 package com.tui.hooks;
+
 import com.tui.framework.driver.DriverFactory;
 import com.tui.framework.driver.DriverManager;
-import io.cucumber.java.*;
+
+import io.appium.java_client.AppiumDriver;
+import io.cucumber.java.After;
+import io.cucumber.java.Before;
+import io.cucumber.java.Scenario;
+
 import org.openqa.selenium.OutputType;
-import org.openqa.selenium.TakesScreenshot;
 
 public class TestHooks {
+
     @Before(order = 0)
-    public void start() { DriverManager.setDriver(DriverFactory.createDriver()); }
+    public void start() {
+        DriverManager.setDriver(DriverFactory.createDriver());
+    }
+
     @After(order = 100)
     public void stop(Scenario scenario) {
+
         try {
-            if (scenario.isFailed()) {
-                byte[] screenshot = ((TakesScreenshot) DriverManager.getDriver()).getScreenshotAs(OutputType.BYTES);
-                scenario.attach(screenshot, "image/png", "Failure screenshot");
+            AppiumDriver driver = null;
+
+            try {
+                driver = DriverManager.getDriver();
+            } catch (IllegalStateException e) {
+                // Driver initialization failed.
             }
-        } finally { DriverManager.quitDriver(); }
+
+            if (driver != null && scenario.isFailed()) {
+                try {
+                    byte[] screenshot =
+                            driver.getScreenshotAs(OutputType.BYTES);
+
+                    scenario.attach(
+                            screenshot,
+                            "image/png",
+                            "Failure screenshot"
+                    );
+
+                } catch (Exception e) {
+                    System.err.println(
+                            "Screenshot capture failed: " + e.getMessage()
+                    );
+                }
+            }
+
+        } finally {
+            DriverManager.quitDriver();
+        }
     }
 }
