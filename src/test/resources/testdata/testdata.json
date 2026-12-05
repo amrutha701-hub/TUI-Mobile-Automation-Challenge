@@ -1,0 +1,23 @@
+{
+  "users": {
+    "valid": {
+      "username": "test",
+      "password": "test",
+      "dateOfBirth": "03032002"
+    }
+  },
+  "expectedResults": {
+    "hotels": {
+      "firstResult": "H10 London Waterloo",
+      "secondResult": "Melia White House"
+    },
+    "holidays": {
+      "firstResult": "Riu Madeira",
+      "secondResult": "Pestana Vila Lido Madeira"
+    },
+    "all": {
+      "firstResult": "Hotel: H10 London Waterloo",
+      "secondResult": "Holiday: Riu Madeira"
+    }
+  }
+}
