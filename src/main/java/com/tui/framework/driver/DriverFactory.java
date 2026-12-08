@@ -40,7 +40,7 @@ public final class DriverFactory {
 
     private static AppiumDriver createCloudDriver(String platform) throws Exception {
         MutableCapabilities options = "ios".equals(platform) ? new XCUITestOptions() : new UiAutomator2Options();
-        options.setCapability("appium:deviceName", ConfigManager.required("device.name"));
+        options.setCapability("appium:deviceName", ConfigManager.required("cloud.device.name"));
         options.setCapability("appium:app", ConfigManager.required("cloud.app.id"));
         String version = ConfigManager.get("platform.version");
         if (!version.isBlank()) options.setCapability("appium:platformVersion", version);
