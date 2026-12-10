@@ -1,246 +1,1183 @@
-# Engineering Decisions
-## TUI Mobile Automation Challenge
+# \# Engineering Decisions
 
-### 1. Project Structure and Design Decisions
+#
 
-The framework was designed using Java, Appium, Cucumber BDD,
-Maven, and the Page Object Model (POM).
+# \## TUI Mobile Automation Challenge
 
-The main objective was to build a reusable, maintainable,
-and extensible automation framework.
+#
 
-The framework separates responsibilities as follows:
+# This document explains the architecture, implementation decisions, test coverage, execution evidence, technical improvements, and remaining limitations of the TUI Mobile Automation Challenge framework.
 
-- DriverFactory: Creates Android, iOS, and cloud Appium sessions.
-- DriverManager: Manages driver lifecycle using ThreadLocal.
-- BasePage: Provides reusable actions, waits, and element interactions.
-- LoginPage: Encapsulates login and DOB interactions.
-- SearchResultsPage: Handles search result tabs and content validation.
-- PlatformUtils: Identifies the active execution platform.
-- PlatformLocator: Resolves platform-specific element locators.
-- JsonDataReader: Retrieves externalized test data.
-- TestHooks: Manages setup, teardown, and failure screenshots.
-- ChallengeSteps: Implements Cucumber step definitions.
-- RunCucumberTest: Configures Cucumber execution and reporting.
+#
 
-This design reduces duplication and separates test logic
-from application-specific element interactions.
+# \---
 
-### 2. Why These Five Scenarios Were Selected
+#
 
-The five scenarios were selected based on business criticality,
-regression risk, validation coverage, and functionality available
-in the supplied application.
+# \## 1. Project Structure and Design Decisions
 
-#### TC01: Successful Login
+#
 
-Verifies that a user can enter credentials, select a DOB,
-submit the login form, and navigate to the search results screen.
+# The framework was developed using:
 
-This validates the application's primary entry point.
+#
 
-#### TC02: Mandatory DOB Validation
+# \- Java 17
 
-Verifies that submitting the login form without a DOB
-displays the required-field validation message.
+# \- Maven
 
-This provides negative testing coverage.
+# \- Appium
 
-#### TC03: Hotels Filtering
+# \- Selenium WebDriver
 
-Verifies that selecting Hotels displays the expected
-hotel names.
+# \- Cucumber BDD
 
-Expected values are maintained in JSON.
+# \- TestNG
 
-#### TC04: Holidays Filtering
+# \- Page Object Model (POM)
 
-Verifies that selecting Holidays displays the expected
-holiday property names.
+# \- GitHub Actions
 
-This validates category-specific result content.
+# \- BrowserStack App Automate
 
-#### TC05: All Tab Results
+#
 
-Verifies that selecting All displays both hotel and
-holiday results.
+# The primary objective is to build a reusable, maintainable, and extensible mobile automation framework.
 
-This validates the combined results view.
+#
 
-#### Why Other Scenarios Were Not Selected
+# \### Framework Components
 
-Hotel details navigation was explored, but the available
-application build did not expose a working details flow.
+#
 
-Therefore, the selected scenarios prioritize functionality
-that can be reliably executed and asserted.
+# \*\*DriverFactory\*\*
 
-### 3. AI Usage and Human Corrections
+#
 
-AI assistance was used to support:
+# Creates Android, iOS, and cloud Appium sessions based on execution configuration.
 
-- Initial Maven project structure
-- DriverFactory and DriverManager design
-- Page Object implementation
-- Cucumber feature and step definition development
-- Reusable utility design
-- Debugging and troubleshooting
-- Documentation preparation
+#
 
-AI-generated suggestions were reviewed and verified
-through application inspection and test execution.
+# \*\*DriverManager\*\*
 
-#### Corrections Made
+#
 
-**Android Locators**
+# Manages Appium driver instances using ThreadLocal.
 
-Initial Appium ID locators failed during execution.
+#
 
-The application was inspected using Appium Inspector,
-and working Android UiAutomator selectors were adopted.
+# \*\*BasePage\*\*
 
-**DOB Automation**
+#
 
-The initial solution selected a hardcoded calendar date.
+# Provides reusable methods for element visibility, clicking, typing, retrieving text, explicit waits, and scrolling.
 
-The date picker was investigated, and its text-input
-mode was identified.
+#
 
-The implementation was updated to read DOB from JSON
-and enter it using the supported input format.
+# \*\*LoginPage\*\*
 
-**DOB Formatting**
+#
 
-The application accepts an eight-digit MMDDYYYY input
-and formats the date for display.
+# Encapsulates username, password, DOB selection, login submission, and validation.
 
-The input and expected formatted value were aligned
-to prevent false test failures.
+#
 
-**Login Assertion**
+# \*\*SearchResultsPage\*\*
 
-The initial assertion checked a search-results root element
-that was not reliably detected.
+#
 
-The assertion was replaced with verification of the
-All, Hotels, and Holidays tabs.
+# Handles the All, Hotels, and Holidays tabs and validates expected results.
 
-**Cucumber Test Discovery**
+#
 
-The initial @draft tag prevented scenario execution.
+# \*\*PlatformUtils\*\*
 
-Executable scenarios were updated to use @smoke.
+#
 
-**Java Compilation Issues**
+# Identifies the active mobile platform.
 
-Missing closing braces in step definitions were
-identified and corrected.
+#
 
-These corrections demonstrate that AI-generated code
-was reviewed rather than accepted without validation.
+# \*\*PlatformLocator\*\*
 
-### 4. Android and iOS Support
+#
 
-The framework uses a shared DriverFactory and
-ThreadLocal DriverManager.
+# Resolves Android resource IDs and configurable iOS accessibility identifiers.
 
-Android execution uses AndroidDriver and UiAutomator2.
+#
 
-iOS driver initialization uses IOSDriver and XCUITestOptions.
+# \*\*JsonDataReader\*\*
 
-PlatformUtils detects the active platform.
+#
 
-PlatformLocator centralizes platform-specific locator
-selection.
+# Loads external JSON test data.
 
-The Android DOB interaction is separated from the
-future iOS implementation.
+#
 
-All five scenarios have passed on an Android emulator.
+# \*\*TestHooks\*\*
 
-iOS execution has not been validated because an
-iOS application build is not currently available.
+#
 
-Once available, iOS-specific accessibility identifiers
-and date-picker interactions will be implemented.
+# Manages driver initialization, teardown, failure screenshots, and diagnostic information.
 
-### 5. CI and Parallel Android/iOS Execution
+#
 
-A future CI pipeline could use Jenkins or GitHub Actions
-with separate Android and iOS execution jobs.
+# \*\*ChallengeSteps\*\*
 
-Each job would:
+#
 
-1. Check out the repository.
-2. Prepare the required Java and Appium environment.
-3. Configure the appropriate device.
-4. Install or access the application build.
-5. Execute Cucumber scenarios.
-6. Generate test reports.
-7. Publish reports and failure screenshots.
+# Implements Cucumber step definitions.
 
-Android and iOS jobs would run in parallel using
-independent devices and Appium sessions.
+#
 
-ThreadLocal driver management provides thread-level
-driver isolation.
+# \*\*RunCucumberTest\*\*
 
-Parallel execution would additionally require
-appropriate runner configuration and separate
-device-specific ports.
+#
 
-For example:
+# Integrates Cucumber with TestNG and configures reporting.
 
-- Android: Separate UiAutomator2 system ports.
-- iOS: Separate WebDriverAgent ports.
+#
 
-Cloud credentials would be supplied through
-secure CI secrets.
+# \*\*RetryAnalyzer\*\*
 
-This CI design is proposed and has not yet been implemented.
+#
 
-### 6. Improvements Given More Time
+# Implements TestNG IRetryAnalyzer with a maximum of one retry.
 
-The following improvements are proposed but not implemented:
+#
 
-- Additional negative and boundary-value scenarios
-- Accessibility testing
-- Visual regression testing
-- Network-condition testing
-- Localization coverage
-- Performance measurements
-- API-based test setup and cleanup
-- Application upgrade testing
-- Broader device and OS coverage
-- Parallel execution validation
-- Cloud execution verification
-- iOS-specific Page Object implementation
-- Improved logging and diagnostic reporting
-- Flaky-test investigation and quarantine
+# \### Design Rationale
 
-### 7. Final Validation Status
+#
 
-The framework has been executed using:
+# The framework separates:
 
-```bash
-mvn clean test
-```
+#
 
-The final Android regression execution completed
-with all five scenarios passing.
+# 1\. Business scenarios
 
-Implemented capabilities include:
+# 2\. Step definitions
 
-- Page Object Model
-- Reusable BasePage methods
-- ThreadLocal driver management
-- Android/iOS driver initialization
-- Platform-aware locator resolution
-- External JSON test data
-- Cucumber BDD scenarios
-- Cucumber HTML reports
-- Failure screenshot capture
+# 3\. Page interactions
 
-Android execution is verified.
+# 4\. Platform-specific locators
 
-iOS and cloud execution remain unverified.
+# 5\. Driver management
+
+# 6\. Configuration and test data
+
+# 7\. Reporting and retry handling
+
+#
+
+# This reduces duplication and allows common business scenarios to be reused across supported platforms.
+
+#
+
+# \---
+
+#
+
+# \## 2. Why These Five Scenarios Were Selected
+
+#
+
+# The five scenarios were selected based on:
+
+#
+
+# \- Business criticality
+
+# \- Regression risk
+
+# \- Validation coverage
+
+# \- Available application functionality
+
+# \- Execution reliability
+
+#
+
+# \### TC01: Successful Login
+
+#
+
+# Verifies that a user can:
+
+#
+
+# 1\. Enter valid credentials.
+
+# 2\. Select a date of birth.
+
+# 3\. Submit the login form.
+
+# 4\. Navigate to the search results screen.
+
+#
+
+# This validates the application's primary entry point.
+
+#
+
+# \### TC02: Mandatory DOB Validation
+
+#
+
+# Verifies that submitting the login form without DOB displays the required-field validation message.
+
+#
+
+# This provides negative testing coverage.
+
+#
+
+# \### TC03: Hotels Filtering
+
+#
+
+# Verifies that selecting the Hotels tab displays the expected hotel results.
+
+#
+
+# Expected values are maintained in external JSON.
+
+#
+
+# \### TC04: Holidays Filtering
+
+#
+
+# Verifies that selecting the Holidays tab displays the expected holiday results.
+
+#
+
+# This validates category-specific result content.
+
+#
+
+# \### TC05: All Tab Results
+
+#
+
+# Verifies that selecting All displays the expected hotel and holiday results together.
+
+#
+
+# \### Why Other Scenarios Were Not Selected
+
+#
+
+# Hotel-details navigation was explored, but the available application build did not expose a reliable details flow.
+
+#
+
+# The selected scenarios therefore prioritize functionality that can be executed and asserted against the supplied application.
+
+#
+
+# \---
+
+#
+
+# \## 3. AI Usage and Human Corrections
+
+#
+
+# AI assistance supported:
+
+#
+
+# \- Initial Maven project structure
+
+# \- DriverFactory and DriverManager design
+
+# \- Page Object implementation
+
+# \- Cucumber feature development
+
+# \- Step definitions
+
+# \- Reusable utility methods
+
+# \- Debugging and troubleshooting
+
+# \- CI configuration
+
+# \- RetryAnalyzer implementation
+
+# \- Documentation
+
+#
+
+# AI-generated suggestions were reviewed through code inspection, compilation, and test execution.
+
+#
+
+# \### Corrections Made
+
+#
+
+# \#### Android Locators
+
+#
+
+# Initial Appium ID locators failed during execution.
+
+#
+
+# The application was inspected using Appium Inspector, and Android UiAutomator selectors were adopted.
+
+#
+
+# \#### DOB Automation
+
+#
+
+# The initial implementation selected a hardcoded calendar date.
+
+#
+
+# The date picker was investigated, and text-input mode was identified.
+
+#
+
+# The implementation was updated to read DOB from external JSON.
+
+#
+
+# \#### DOB Formatting
+
+#
+
+# The application accepts an eight-digit MMDDYYYY input and formats it as MM/DD/YYYY.
+
+#
+
+# The automation validates the formatted date before confirmation.
+
+#
+
+# \#### Login Assertion
+
+#
+
+# The original assertion depended on a search-results root element that was not consistently detected.
+
+#
+
+# The assertion was updated to validate the results tabs.
+
+#
+
+# \#### Cucumber Test Discovery
+
+#
+
+# The initial draft tag prevented intended scenarios from executing.
+
+#
+
+# Executable scenarios were updated to use @smoke.
+
+#
+
+# \#### Java Compilation Issues
+
+#
+
+# Missing braces and Java syntax errors were identified and corrected through Maven compilation.
+
+#
+
+# \#### BrowserStack Scrolling
+
+#
+
+# Hotel and holiday result verification initially failed when the second result was outside the visible screen.
+
+#
+
+# The page object was updated to scroll before retrieving the second result.
+
+#
+
+# The updated framework subsequently completed a five-scenario BrowserStack CI run successfully.
+
+#
+
+# \#### BrowserStack DOB Locator
+
+#
+
+# An intermittent DOB locator failure was identified on Samsung Galaxy S24.
+
+#
+
+# The original XPath depended on an accessibility description that was not consistently available.
+
+#
+
+# Filtered Appium UI diagnostics confirmed the presence of an editable field inside the DOB dialog.
+
+#
+
+# A combined XPath strategy was introduced to support both the dialog-scoped input and the original accessibility-based locator.
+
+#
+
+# The updated locator has compiled successfully.
+
+#
+
+# Final BrowserStack verification of this latest locator change remains pending.
+
+#
+
+# \---
+
+#
+
+# \## 4. Android and iOS Architecture
+
+#
+
+# The framework is designed to accommodate Android and iOS using shared page objects and platform-specific configuration.
+
+#
+
+# \### Android
+
+#
+
+# Android execution uses:
+
+#
+
+# \- AndroidDriver
+
+# \- UiAutomator2
+
+# \- Android resource IDs
+
+# \- Android-specific date-picker interactions
+
+#
+
+# Android execution has been verified locally and on BrowserStack.
+
+#
+
+# \### iOS
+
+#
+
+# The framework includes:
+
+#
+
+# \- IOSDriver
+
+# \- XCUITestOptions
+
+# \- Platform detection
+
+# \- Configurable iOS accessibility identifiers
+
+# \- Shared Page Object Model
+
+# \- Provisional DOB text-field handling
+
+# \- Provisional native picker-wheel handling
+
+#
+
+# \### Configurable iOS Locators
+
+#
+
+# iOS locator configuration is maintained in:
+
+#
+
+# ```text
+
+# src/test/resources/config/ios-locators.properties
+
+# ```
+
+#
+
+# PlatformLocator reads the configured iOS accessibility identifier when an iOS session is active.
+
+#
+
+# Android continues using its existing resource IDs.
+
+#
+
+# This avoids duplicating common page-object methods.
+
+#
+
+# \### iOS DOB Strategy
+
+#
+
+# The provisional iOS implementation supports two possible date-entry approaches:
+
+#
+
+# 1\. XCUIElementTypeTextField
+
+# 2\. XCUIElementTypePickerWheel
+
+#
+
+# The actual iOS application may require different control selection, date formatting, picker ordering, or confirmation behavior.
+
+#
+
+# These interactions must be validated against the actual application.
+
+#
+
+# \### Current iOS Limitation
+
+#
+
+# The available application build is Android APK only.
+
+#
+
+# An iOS IPA and verified accessibility identifiers are not currently available.
+
+#
+
+# Therefore:
+
+#
+
+# \- iOS driver configuration is implemented.
+
+# \- iOS locator configuration is implemented.
+
+# \- Provisional iOS DOB handling is implemented.
+
+# \- Complete iOS scenario execution is not verified.
+
+#
+
+# The framework is prepared for future iOS integration but should not be represented as fully validated iOS automation.
+
+#
+
+# \---
+
+#
+
+# \## 5. GitHub Actions CI Implementation
+
+#
+
+# \### Original Design
+
+#
+
+# The initial project proposed a CI pipeline using Jenkins or GitHub Actions.
+
+#
+
+# This was identified as a major gap during review.
+
+#
+
+# \### Implemented Solution
+
+#
+
+# GitHub Actions has now been implemented.
+
+#
+
+# Workflow:
+
+#
+
+# ```text
+
+# .github/workflows/android-ci.yml
+
+# ```
+
+#
+
+# \### Workflow Triggers
+
+#
+
+# \- Push to main
+
+# \- Pull request targeting main
+
+# \- Manual execution
+
+#
+
+# \### CI Execution Flow
+
+#
+
+# 1\. GitHub Actions starts an Ubuntu runner.
+
+# 2\. The repository is checked out.
+
+# 3\. Java 17 is configured.
+
+# 4\. BrowserStack configuration is validated.
+
+# 5\. Maven executes Cucumber scenarios through TestNG.
+
+# 6\. BrowserStack provides the Android device.
+
+# 7\. Test reports are generated.
+
+#
+
+# \### CI Security
+
+#
+
+# BrowserStack credentials are supplied through GitHub Secrets.
+
+#
+
+# The workflow uses read-only repository permissions.
+
+#
+
+# Credentials are not hardcoded in the workflow.
+
+#
+
+# \### Verified CI Execution
+
+#
+
+# A complete GitHub Actions BrowserStack execution previously passed all five scenarios.
+
+#
+
+# ```text
+
+# Tests run: 5
+
+# Failures: 0
+
+# Errors: 0
+
+# Skipped: 0
+
+#
+
+# BUILD SUCCESS
+
+# ```
+
+#
+
+# \### Temporary Diagnostic Configuration
+
+#
+
+# The workflow was later temporarily restricted to Scenario 1 to investigate an intermittent Android DOB locator failure.
+
+#
+
+# During this diagnostic run:
+
+#
+
+# \- Scenario 1 was executed on BrowserStack.
+
+# \- The initial attempt failed.
+
+# \- RetryAnalyzer triggered one additional attempt.
+
+# \- The second attempt passed.
+
+# \- The final Maven build succeeded.
+
+#
+
+# Artifact uploads were temporarily disabled to reduce exposure of potentially sensitive diagnostic information.
+
+#
+
+# \### Pending CI Restoration
+
+#
+
+# Before final release validation:
+
+#
+
+# 1\. Restore execution of all five scenarios.
+
+# 2\. Remove temporary diagnostic logging.
+
+# 3\. Re-enable approved report uploads.
+
+# 4\. Execute the complete suite on BrowserStack.
+
+# 5\. Preserve final execution evidence.
+
+#
+
+# The CI pipeline is implemented, but final regression verification after the latest changes remains pending.
+
+#
+
+# \---
+
+#
+
+# \## 6. Execution Evidence
+
+#
+
+# The original repository did not include committed execution evidence.
+
+#
+
+# This was identified as a major review gap.
+
+#
+
+# \### Implemented Evidence Structure
+
+#
+
+# ```text
+
+# evidence/
+
+# &#x20;   local-android/
+
+# &#x20;   browserstack-ci/
+
+# &#x20;   retry-verification/
+
+# ```
+
+#
+
+# \### Local Android Evidence
+
+#
+
+# The local Android evidence folder contains execution evidence from the Android emulator.
+
+#
+
+# \### BrowserStack CI Evidence
+
+#
+
+# The BrowserStack CI evidence folder contains:
+
+#
+
+# \- Cucumber JSON report
+
+# \- Execution summary
+
+#
+
+# A previous complete CI execution verified all five scenarios passing.
+
+#
+
+# \### Retry Verification Evidence
+
+#
+
+# The retry verification folder contains a summary of the controlled Cucumber retry test.
+
+#
+
+# \### Evidence Security
+
+#
+
+# Generated reports may contain:
+
+#
+
+# \- Usernames
+
+# \- Test data
+
+# \- Device information
+
+# \- Environment properties
+
+# \- Screenshots
+
+# \- Stack traces
+
+#
+
+# Therefore, raw reports are reviewed before being committed.
+
+#
+
+# Raw Surefire XML containing potentially sensitive information is excluded from Git.
+
+#
+
+# The Maven target directory remains excluded from version control.
+
+#
+
+# Selected evidence is copied into dedicated evidence folders.
+
+#
+
+# \---
+
+#
+
+# \## 7. TestNG Migration and RetryAnalyzer
+
+#
+
+# \### Original Implementation
+
+#
+
+# The initial framework used Cucumber with JUnit Platform.
+
+#
+
+# The reviewer identified that no RetryAnalyzer was implemented.
+
+#
+
+# \### Implemented Solution
+
+#
+
+# The framework was migrated to TestNG.
+
+#
+
+# The updated runner extends:
+
+#
+
+# ```java
+
+# AbstractTestNGCucumberTests
+
+# ```
+
+#
+
+# The Cucumber scenario execution method uses:
+
+#
+
+# ```java
+
+# retryAnalyzer = RetryAnalyzer.class
+
+# ```
+
+#
+
+# \### Retry Implementation
+
+#
+
+# RetryAnalyzer implements:
+
+#
+
+# ```java
+
+# IRetryAnalyzer
+
+# ```
+
+#
+
+# The maximum retry count is:
+
+#
+
+# ```java
+
+# MAX\_RETRIES = 1
+
+# ```
+
+#
+
+# This permits one additional attempt after a failed test.
+
+#
+
+# \### Retry Verification
+
+#
+
+# Retry behavior was verified using:
+
+#
+
+# 1\. A standalone TestNG verification test.
+
+# 2\. A controlled Cucumber scenario.
+
+# 3\. A BrowserStack login scenario that passed on retry.
+
+#
+
+# \### Controlled Cucumber Results
+
+#
+
+# ```text
+
+# Attempt 1: FAILED intentionally
+
+# RetryAnalyzer triggered
+
+# Attempt 2: PASSED
+
+#
+
+# Tests run: 2
+
+# Failures: 0
+
+# Errors: 0
+
+# Skipped: 1
+
+#
+
+# BUILD SUCCESS
+
+# ```
+
+#
+
+# \### Retry Design Considerations
+
+#
+
+# Retries are limited to one additional attempt.
+
+#
+
+# A successful retry does not prove the original failure has been fixed.
+
+#
+
+# Intermittent failures must still be investigated.
+
+#
+
+# The initial failure and retry outcome should be retained in execution evidence when safe to do so.
+
+#
+
+# \---
+
+#
+
+# \## 8. Parallel Android and iOS Execution
+
+#
+
+# The framework uses ThreadLocal driver management to support driver isolation.
+
+#
+
+# Parallel execution would require:
+
+#
+
+# \- Independent devices
+
+# \- Separate Appium sessions
+
+# \- Appropriate runner configuration
+
+# \- Device-specific ports
+
+# \- Independent reporting
+
+# \- Correct test-data isolation
+
+#
+
+# Examples:
+
+#
+
+# \*\*Android\*\*
+
+#
+
+# Separate UiAutomator2 system ports.
+
+#
+
+# \*\*iOS\*\*
+
+#
+
+# Separate WebDriverAgent ports.
+
+#
+
+# \### Current Status
+
+#
+
+# Parallel Android/iOS execution has not been validated.
+
+#
+
+# Future implementation may use separate GitHub Actions jobs for Android and iOS.
+
+#
+
+# iOS execution requires the actual application build and verified locators.
+
+#
+
+# \---
+
+#
+
+# \## 9. Improvements Given More Time
+
+#
+
+# The following improvements remain candidates for future development:
+
+#
+
+# \- Additional negative and boundary-value scenarios
+
+# \- Accessibility testing
+
+# \- Visual regression testing
+
+# \- Network-condition testing
+
+# \- Localization coverage
+
+# \- Performance measurements
+
+# \- API-based test setup and cleanup
+
+# \- Application upgrade testing
+
+# \- Broader device and OS coverage
+
+# \- Parallel execution validation
+
+# \- Complete iOS application validation
+
+# \- More robust diagnostic reporting
+
+# \- Flaky-test investigation and quarantine
+
+# \- Further refinement of retry reporting
+
+# \- Review of deprecated Cucumber TestNG APIs
+
+#
+
+# \---
+
+#
+
+# \## 10. Final Validation Status
+
+#
+
+# \### Verified
+
+#
+
+# \- Java and Maven compilation
+
+# \- Local Android execution
+
+# \- Five original Cucumber scenarios passing locally
+
+# \- Previous complete BrowserStack execution with five scenarios passing
+
+# \- GitHub Actions CI integration
+
+# \- TestNG migration
+
+# \- RetryAnalyzer behavior
+
+# \- Controlled Cucumber retry execution
+
+# \- BrowserStack retry execution
+
+# \- Committed execution evidence
+
+#
+
+# \### Implemented but Awaiting Final Validation
+
+#
+
+# \- Latest combined Android DOB locator
+
+# \- Full five-scenario CI regression after recent changes
+
+# \- Restoration of standard CI report uploads
+
+# \- Provisional iOS DOB interactions
+
+#
+
+# \### Not Yet Verified
+
+#
+
+# \- Complete iOS application execution
+
+# \- Actual iOS accessibility identifiers
+
+# \- Parallel Android/iOS execution
+
+#
+
+# \### Engineering Conclusion
+
+#
+
+# The framework now includes implemented CI, committed execution evidence, TestNG-based retry handling, and improved cross-platform configuration.
+
+#
+
+# Android automation has been verified through local and BrowserStack execution.
+
+#
+
+# The latest Android changes require final regression verification.
+
+#
+
+# The iOS architecture is extensible, but complete iOS execution remains unverified until the application build and actual accessibility identifiers are available.
