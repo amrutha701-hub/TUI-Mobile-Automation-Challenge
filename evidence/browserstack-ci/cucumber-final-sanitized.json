@@ -1,0 +1,25 @@
+﻿{
+    "feature":  "TUI Challenge release confidence",
+    "scenarios":  [
+                      {
+                          "name":  "1 - Verify successful application login",
+                          "status":  "passed"
+                      },
+                      {
+                          "name":  "2 - Verify mandatory date of birth validation",
+                          "status":  "passed"
+                      },
+                      {
+                          "name":  "3 - Verify Hotels filtering",
+                          "status":  "passed"
+                      },
+                      {
+                          "name":  "4 - Verify Holidays filtering",
+                          "status":  "passed"
+                      },
+                      {
+                          "name":  "5 - Verify All tab displays hotels and holidays",
+                          "status":  "passed"
+                      }
+                  ]
+}
