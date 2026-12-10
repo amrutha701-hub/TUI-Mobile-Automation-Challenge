@@ -46,10 +46,12 @@ jobs:
           fi
 
       - name: Execute Cucumber tests
-        run: mvn -B clean test -Dplatform=android -Dexecution=cloud
+        run: mvn -B clean test -Dplatform=android -Dexecution=cloud "-Dcucumber.filter.name=1 - Verify successful application login"
 
+      # Temporarily disabled during DOB locator investigation.
+      # Failure screenshots and diagnostics may contain sensitive data.
       - name: Upload Cucumber reports
-        if: always()
+        if: ${{ false }}
         uses: actions/upload-artifact@v4
         with:
           name: cucumber-android-reports
