@@ -65,9 +65,10 @@ public class SearchResultsPage extends BasePage {
         return text(hotelName0);
     }
 
-    public String getSecondResultName() {
-        return text(hotelName1);
-    }
+   public String getSecondResultName() {
+    scrollDown();
+    return text(hotelName1);
+}
 
 
 }
