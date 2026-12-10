@@ -74,10 +74,12 @@ public class LoginPage extends BasePage {
             );
 
     private final By dobInput =
-            AppiumBy.xpath(
-                    "//android.widget.TextView[@content-desc='Date, MM/DD/YYYY']" +
-                            "/ancestor::android.widget.EditText"
-            );
+    AppiumBy.xpath(
+        "//*[@resource-id='date_of_birth_dialog']//android.widget.EditText" +
+        " | " +
+        "//android.widget.TextView[@content-desc='Date, MM/DD/YYYY']" +
+        "/ancestor::android.widget.EditText"
+    );
 
     private final By dobConfirm =
             AppiumBy.androidUIAutomator(
