@@ -1,3 +1,5 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
 <project xmlns="http://maven.apache.org/POM/4.0.0"
          xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
          xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
@@ -7,7 +9,12 @@
     <groupId>com.tui.challenge</groupId>
     <artifactId>mobile-automation-framework</artifactId>
     <version>1.0.0</version>
+
     <name>TUI Mobile Automation Challenge</name>
+
+    <!-- ============================= -->
+    <!-- Project Properties -->
+    <!-- ============================= -->
 
     <properties>
         <maven.compiler.release>17</maven.compiler.release>
@@ -16,28 +23,17 @@
         <appium.version>10.0.0</appium.version>
         <selenium.version>4.35.0</selenium.version>
         <cucumber.version>8.1.0</cucumber.version>
-        <junit.version>6.1.3</junit.version>
+        <testng.version>7.11.0</testng.version>
         <jackson.version>2.21.1</jackson.version>
     </properties>
 
-    <dependencyManagement>
-        <dependencies>
-
-            <!-- Keeps all JUnit Platform/Jupiter components aligned -->
-            <dependency>
-                <groupId>org.junit</groupId>
-                <artifactId>junit-bom</artifactId>
-                <version>${junit.version}</version>
-                <type>pom</type>
-                <scope>import</scope>
-            </dependency>
-
-        </dependencies>
-    </dependencyManagement>
+    <!-- ============================= -->
+    <!-- Dependencies -->
+    <!-- ============================= -->
 
     <dependencies>
 
-        <!-- Appium -->
+        <!-- Appium Java Client -->
         <dependency>
             <groupId>io.appium</groupId>
             <artifactId>java-client</artifactId>
@@ -58,14 +54,14 @@
             <version>${jackson.version}</version>
         </dependency>
 
-        <!-- JSON / Cucumber reporting -->
+        <!-- Jackson JDK8 Support -->
         <dependency>
             <groupId>com.fasterxml.jackson.datatype</groupId>
             <artifactId>jackson-datatype-jdk8</artifactId>
             <version>${jackson.version}</version>
         </dependency>
 
-        <!-- Cucumber -->
+        <!-- Cucumber Java -->
         <dependency>
             <groupId>io.cucumber</groupId>
             <artifactId>cucumber-java</artifactId>
@@ -73,31 +69,30 @@
             <scope>test</scope>
         </dependency>
 
-        <!-- Cucumber JUnit Platform Engine -->
+        <!-- Cucumber TestNG Integration -->
         <dependency>
             <groupId>io.cucumber</groupId>
-            <artifactId>cucumber-junit-platform-engine</artifactId>
+            <artifactId>cucumber-testng</artifactId>
             <version>${cucumber.version}</version>
             <scope>test</scope>
         </dependency>
 
-        <!-- Required for @Suite / @SelectClasspathResource -->
+        <!-- TestNG Framework -->
         <dependency>
-            <groupId>org.junit.platform</groupId>
-            <artifactId>junit-platform-suite</artifactId>
-            <scope>test</scope>
-        </dependency>
-
-        <!-- Assertions -->
-        <dependency>
-            <groupId>org.junit.jupiter</groupId>
-            <artifactId>junit-jupiter</artifactId>
+            <groupId>org.testng</groupId>
+            <artifactId>testng</artifactId>
+            <version>${testng.version}</version>
             <scope>test</scope>
         </dependency>
 
     </dependencies>
 
+    <!-- ============================= -->
+    <!-- Build Configuration -->
+    <!-- ============================= -->
+
     <build>
+
         <plugins>
 
             <!-- Java Compilation -->
@@ -125,7 +120,12 @@
             </plugin>
 
         </plugins>
+
     </build>
+
+    <!-- ============================= -->
+    <!-- Maven Execution Profiles -->
+    <!-- ============================= -->
 
     <profiles>
 
@@ -149,7 +149,7 @@
             </properties>
         </profile>
 
-        <!-- Cloud Android -->
+        <!-- BrowserStack Android -->
         <profile>
             <id>cloud-android</id>
 
@@ -159,7 +159,7 @@
             </properties>
         </profile>
 
-        <!-- Cloud iOS -->
+        <!-- BrowserStack iOS -->
         <profile>
             <id>cloud-ios</id>
 

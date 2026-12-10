@@ -8,8 +8,8 @@ import io.cucumber.java.en.Given;
 import io.cucumber.java.en.When;
 import io.cucumber.java.en.Then;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.testng.Assert.assertEquals;
+import static org.testng.Assert.assertTrue;
 
 public class ChallengeSteps {
 
@@ -135,14 +135,14 @@ public class ChallengeSteps {
                 searchResultsPage.getSecondResultName();
 
         assertEquals(
-                expectedFirst,
-                actualFirst.trim(),
+    actualFirst.trim(),
+    expectedFirst,
                 "First hotel name does not match"
         );
 
         assertEquals(
-                expectedSecond,
-                actualSecond.trim(),
+    actualSecond.trim(),
+    expectedSecond,
                 "Second hotel name does not match"
         );
     }
@@ -168,14 +168,14 @@ public class ChallengeSteps {
                 searchResultsPage.getSecondResultName();
 
         assertEquals(
-                expectedFirst,
-                actualFirst,
+    actualFirst,
+    expectedFirst,
                 "First holiday result does not match"
         );
 
         assertEquals(
-                expectedSecond,
-                actualSecond,
+    actualSecond,
+    expectedSecond,
                 "Second holiday result does not match"
         );
     }
@@ -203,14 +203,14 @@ public class ChallengeSteps {
                 searchResultsPage.getSecondResultName();
 
         assertEquals(
-                expectedFirst,
-                actualFirst.trim(),
+    actualFirst.trim(),
+    expectedFirst,
                 "First result should be a hotel"
         );
 
         assertEquals(
-                expectedSecond,
-                actualSecond.trim(),
+    actualSecond.trim(),
+    expectedSecond,
                 "Second result should be a holiday"
         );
     }
