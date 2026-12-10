@@ -3,9 +3,11 @@
 on:
   workflow_dispatch:
   push:
-    branches: [main]
+    branches:
+      - main
   pull_request:
-    branches: [main]
+    branches:
+      - main
 
 permissions:
   contents: read
@@ -40,4 +42,21 @@ jobs:
       - name: Validate BrowserStack configuration
         shell: bash
         run: |
-          if [[ -z "$CLOUD_USERNAME" || -z "$CLOUD_ACCESS_KEY" || -z "$CLOUD_APP_ID" ]]; then
+          test -n "$CLOUD_USERNAME" || { echo "Missing CLOUD_USERNAME"; exit 1; }
+          test -n "$CLOUD_ACCESS_KEY" || { echo "Missing CLOUD_ACCESS_KEY"; exit 1; }
+          test -n "$CLOUD_APP_ID" || { echo "Missing CLOUD_APP_ID"; exit 1; }
+          echo "BrowserStack configuration validated."
+
+      - name: Execute Cucumber tests
+        run: mvn -B clean test -Dplatform=android -Dexecution=cloud
+
+      - name: Upload Cucumber reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: cucumber-android-reports
+          path: |
+            target/cucumber-reports/
+            target/surefire-reports/
+          if-no-files-found: warn
+          retention-days: 14
