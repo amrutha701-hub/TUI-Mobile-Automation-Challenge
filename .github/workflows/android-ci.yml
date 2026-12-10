@@ -1,0 +1,60 @@
+﻿name: TUI Mobile Automation CI
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  android-browserstack:
+    name: Android Tests - BrowserStack
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    env:
+      PLATFORM: android
+      EXECUTION: cloud
+      CLOUD_SERVER_URL: https://hub-cloud.browserstack.com/wd/hub
+      CLOUD_DEVICE_NAME: Samsung Galaxy S24
+      PLATFORM_VERSION: '14.0'
+      CLOUD_USERNAME: ${{ secrets.CLOUD_USERNAME }}
+      CLOUD_ACCESS_KEY: ${{ secrets.CLOUD_ACCESS_KEY }}
+      CLOUD_APP_ID: ${{ secrets.CLOUD_APP_ID }}
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+          cache: maven
+
+      - name: Validate BrowserStack configuration
+        shell: bash
+        run: |
+          if [[ -z "$CLOUD_USERNAME" || -z "$CLOUD_ACCESS_KEY" || -z "$CLOUD_APP_ID" ]]; then
+            echo "Required BrowserStack secrets are missing."
+            exit 1
+          fi
+
+      - name: Execute Cucumber tests
+        run: mvn -B clean test -Dplatform=android -Dexecution=cloud
+
+      - name: Upload Cucumber reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: cucumber-android-reports
+          path: |
+            target/cucumber-reports/
+            target/surefire-reports/
+          if-no-files-found: warn
+          retention-days: 14
